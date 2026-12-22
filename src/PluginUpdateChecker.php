@@ -222,7 +222,7 @@ class PluginUpdateChecker {
         $body = wp_remote_retrieve_body($response);
         $data = json_decode($body);
 
-        if (empty($data)) {
+        if (!isset($data->version) || !is_string($data->version) || trim($data->version) === '') {
             return false;
         }
 
@@ -339,7 +339,8 @@ class PluginUpdateChecker {
         $update = new \stdClass();
         $update->slug = $this->slug;
         $update->plugin = $this->pluginFile;
-        $update->new_version = $data->version ?? '';
+        $update->new_version = $data->version;
+        $update->version = $update->new_version; // Used by checkForUpdates() and addToTransient().
         $update->url = $data->homepage ?? '';
         $update->package = $data->download_url ?? $data->download_link ?? '';
         $update->tested = $data->tested ?? '';
